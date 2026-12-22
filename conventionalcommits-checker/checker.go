@@ -212,7 +212,12 @@ func (checker *Checker) PrintResult(result Result) {
 			}
 		} else {
 			checker.LogNoticeln(singleResult.SHA + " : Failed")
-			checker.LogErrorln(singleResult.Reason, singleResult.Suggestion)
+			// Prefix the message with the failed commit's SHA so callers (e.g. the
+			// org commitlint workflow) can attribute each error annotation back to
+			// the offending commit. The prefix is additive: consumers that only
+			// read title/message still work, and the notice annotation above is
+			// kept unchanged for backward compatibility.
+			checker.LogErrorln(singleResult.Reason, singleResult.SHA+" : "+singleResult.Suggestion)
 		}
 	}
 	fmt.Println("====================")
